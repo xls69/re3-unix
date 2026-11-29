@@ -299,6 +299,10 @@ public:
 	bool m_bDeatharrestExecuted;
 	bool m_bMissionFlag;
 
+	// Set when script bytecode is desynced from the opcode argument format.
+	// The interpreter will retire this script instead of executing garbage.
+	bool m_bScriptCorrupted;
+
 public:
 	void SetIP(uint32 ip) { m_nIp = ip; }
 	CRunningScript* GetNext() const { return next; }
