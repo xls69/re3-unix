@@ -688,18 +688,24 @@ void CRunningScript::StoreParameters(uint32* pIp, int16 number)
 
 int32 *CRunningScript::GetPointerToScriptVariable(uint32* pIp, int16 type)
 {
-	switch (CTheScripts::Read1ByteFromScript(pIp))
-	{
-	case ARGUMENT_GLOBALVAR:
-		script_assert(type == VAR_GLOBAL);
-		return (int32*)&CTheScripts::ScriptSpace[(uint16)CTheScripts::Read2BytesFromScript(pIp)];
-	case ARGUMENT_LOCALVAR:
-		script_assert(type == VAR_LOCAL);
-		return &m_anLocalVariables[CTheScripts::Read2BytesFromScript(pIp)];
-	default:
-		script_assert(0);
-	}
-	return nil;
+    switch (CTheScripts::Read1ByteFromScript(pIp))
+    {
+    case ARGUMENT_GLOBALVAR:
+        script_assert(type == VAR_GLOBAL);
+        return (int32*)&CTheScripts::ScriptSpace[(uint16)CTheScripts::Read2BytesFromScript(pIp)];
+    case ARGUMENT_LOCALVAR:
+        script_assert(type == VAR_LOCAL);
+        return &m_anLocalVariables[CTheScripts::Read2BytesFromScript(pIp)];
+    default:
+        script_assert(0);
+
+        // Invalid argument type: the script bytecode is desynced.
+        // Use a dummy variable instead of returning nil and crashing later.
+        static int32 s_dummyScriptVar;
+        m_bScriptCorrupted = true;
+        return &s_dummyScriptVar;
+    }
+    return nil;
 }
 
 void CRunningScript::Init()
@@ -722,6 +728,7 @@ void CRunningScript::Init()
 	m_bDeatharrestEnabled = true;
 	m_bDeatharrestExecuted = false;
 	m_bMissionFlag = false;
+	m_bScriptCorrupted = false;
 }
 
 #ifdef USE_DEBUG_SCRIPT_LOADER
@@ -1004,6 +1011,20 @@ void CRunningScript::Process()
 
 int8 CRunningScript::ProcessOneCommand()
 {
+	if (m_bScriptCorrupted) {
+		// Retire this script instead of executing another command
+		// using a desynchronized instruction pointer.
+		if (m_bMissionFlag)
+			CTheScripts::bAlreadyRunningAMissionScript = false;
+
+		RemoveScriptFromList(&CTheScripts::pActiveScripts);
+		AddScriptToList(&CTheScripts::pIdleScripts);
+
+		m_bIsActive = false;
+
+		return 1;
+	}
+
 	int8 retval = -1;
 	++CTheScripts::CommandsExecuted;
 	int32 command = (uint16)CTheScripts::Read2BytesFromScript(&m_nIp);
