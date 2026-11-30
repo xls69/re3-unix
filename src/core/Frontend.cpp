@@ -651,7 +651,13 @@ CMenuManager::CheckCodesForControls(int typeOfControl)
 		if (*pControlEdit == rsESC) {
 			escPressed = true;
 		} else if (*pControlEdit != rsF1 && *pControlEdit != rsF2 && *pControlEdit != rsF3 && *pControlEdit != rsF9 &&
-			*pControlEdit != rsLWIN && *pControlEdit != rsRWIN && *pControlEdit != rsRALT) {
+			*pControlEdit != rsLWIN && *pControlEdit != rsRWIN
+#ifdef MODERN_KEYMAP
+			&& (*pControlEdit != rsRALT || action == PED_WALK)
+#else
+			&& *pControlEdit != rsRALT
+#endif
+			) {
 			typeToSave = KEYBOARD;
 			if (ControlsManager.GetControllerKeyAssociatedWithAction(action, KEYBOARD) != rsNULL &&
 				*pControlEdit != ControlsManager.GetControllerKeyAssociatedWithAction(action, KEYBOARD)) {
@@ -1726,9 +1732,15 @@ CMenuManager::GetNumOptionsCntrlConfigScreens(void)
 			switch (m_ControlMethod) {
 				case CONTROL_STANDARD:
 					number = 27;
+#ifdef MODERN_KEYMAP
+					number++;
+#endif
 					break;
 				case CONTROL_CLASSIC:
 					number = 32;
+#ifdef MODERN_KEYMAP
+					number++;
+#endif
 					break;
 			}
 			break;
@@ -1837,6 +1849,26 @@ CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8
 					else
 						controllerAction = PED_1RST_PERSON_LOOK_RIGHT;
 					break;
+#ifdef MODERN_KEYMAP
+				case 27:
+					controllerAction = PED_WALK;
+					break;
+				case 28:
+					controllerAction = PED_1RST_PERSON_LOOK_UP;
+					break;
+				case 29:
+					controllerAction = PED_1RST_PERSON_LOOK_DOWN;
+					break;
+				case 30:
+					controllerAction = PED_CYCLE_TARGET_LEFT;
+					break;
+				case 31:
+					controllerAction = PED_CYCLE_TARGET_RIGHT;
+					break;
+				case 32:
+					controllerAction = PED_CENTER_CAMERA_BEHIND_PLAYER;
+					break;
+#else
 				case 27:
 					controllerAction = PED_1RST_PERSON_LOOK_UP;
 					break;
@@ -1852,6 +1884,7 @@ CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8
 				case 31:
 					controllerAction = PED_CENTER_CAMERA_BEHIND_PLAYER;
 					break;
+#endif
 				default:
 					break;
 			}
@@ -3210,6 +3243,14 @@ CMenuManager::LoadSettings()
 #ifdef LOAD_INI_SETTINGS
 	if (LoadINISettings()) {
 		LoadINIControllerSettings();
+	}
+#endif
+
+#ifdef MODERN_KEYMAP
+	if (ControlsManager.GetControllerKeyAssociatedWithAction(PED_WALK, KEYBOARD) == rsNULL &&
+		ControlsManager.GetControllerKeyAssociatedWithAction(PED_WALK, OPTIONAL_EXTRA) == rsNULL) {
+		ControlsManager.SetControllerKeyAssociatedWithAction(PED_WALK, rsLALT, KEYBOARD);
+		ControlsManager.SetControllerKeyAssociatedWithAction(PED_WALK, rsRALT, OPTIONAL_EXTRA);
 	}
 #endif
 
