@@ -357,11 +357,6 @@ void CControllerConfigManager::InitDefaultControlConfiguration()
 	SetControllerKeyAssociatedWithAction    (CAMERA_CHANGE_VIEW_ALL_SITUATIONS,   'V',        OPTIONAL_EXTRA);
 #endif
 
-#ifdef MODERN_KEYMAP
-	SetControllerKeyAssociatedWithAction(PED_WALK, rsLALT, KEYBOARD);
-	SetControllerKeyAssociatedWithAction(PED_WALK, rsRALT, OPTIONAL_EXTRA);
-#endif
-
 	for (int32 i = 0; i < MAX_SIMS; i++)
 	{
 		m_aSimCheckers[i][KEYBOARD]       = false;
@@ -609,9 +604,6 @@ void CControllerConfigManager::InitialiseControllerActionNameArray()
 	SETACTIONNAME(VEHICLE_TURRETUP);
 	SETACTIONNAME(VEHICLE_TURRETDOWN);
 	SETACTIONNAME(NETWORK_TALK);
-#ifdef MODERN_KEYMAP
-	SETACTIONNAME(PED_WALK);
-#endif
 	SETACTIONNAME(TOGGLE_DPAD);
 	SETACTIONNAME(SWITCH_DEBUG_CAM_ON);
 	SETACTIONNAME(TAKE_SCREEN_SHOT);
@@ -939,10 +931,6 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_ThirdPersonOnl
 		state.Cross = 255;
 	if (button == GetControllerKeyAssociatedWithAction(PED_DUCK, type))
 		state.LeftShock = 255;
-#ifdef MODERN_KEYMAP
-	if (button == GetControllerKeyAssociatedWithAction(PED_WALK, type))
-		state.bWalk = 255;
-#endif
 	
 	if (FrontEndMenuManager.m_ControlMethod == CONTROL_CLASSIC)
 	{
@@ -1797,9 +1785,6 @@ void CControllerConfigManager::DeleteMatching3rdPersonControls(e_ControllerActio
 		CLEAR_ACTION_IF_NEEDED(PED_LOOKBEHIND);
 		CLEAR_ACTION_IF_NEEDED(PED_DUCK);
 		CLEAR_ACTION_IF_NEEDED(PED_ANSWER_PHONE);
-#ifdef MODERN_KEYMAP
-		CLEAR_ACTION_IF_NEEDED(PED_WALK);
-#endif
 
 		if (FrontEndMenuManager.m_ControlMethod == CONTROL_CLASSIC)
 		{
@@ -1859,9 +1844,6 @@ void CControllerConfigManager::DeleteMatchingVehicle_3rdPersonControls(e_Control
 	if (!GetIsKeyBlank(key, type))
 	{
 		CLEAR_ACTION_IF_NEEDED(VEHICLE_ENTER_EXIT);
-#ifdef MODERN_KEYMAP
-		CLEAR_ACTION_IF_NEEDED(PED_WALK);
-#endif
 	}
 }
 
@@ -1914,9 +1896,6 @@ bool CControllerConfigManager::IsAnyVehicleActionAssignedToMouseKey(int32 key)
 		CHECK_ACTION(TOGGLE_DPAD);
 		CHECK_ACTION(TAKE_SCREEN_SHOT);
 		CHECK_ACTION(SHOW_MOUSE_POINTER_TOGGLE);
-#ifdef MODERN_KEYMAP
-		CHECK_ACTION(PED_WALK);
-#endif
 	}
 	return false;
 }
@@ -2025,9 +2004,6 @@ e_ControllerActionType CControllerConfigManager::GetActionType(e_ControllerActio
 	case PED_CYCLE_TARGET_LEFT:
 	case PED_CYCLE_TARGET_RIGHT:
 	case PED_CENTER_CAMERA_BEHIND_PLAYER:
-#ifdef MODERN_KEYMAP
-	case PED_WALK:
-#endif
 		return ACTIONTYPE_3RDPERSON;
 		break;
 
