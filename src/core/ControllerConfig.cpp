@@ -1859,6 +1859,9 @@ void CControllerConfigManager::DeleteMatchingVehicle_3rdPersonControls(e_Control
 	if (!GetIsKeyBlank(key, type))
 	{
 		CLEAR_ACTION_IF_NEEDED(VEHICLE_ENTER_EXIT);
+#ifdef MODERN_KEYMAP
+		CLEAR_ACTION_IF_NEEDED(PED_WALK);
+#endif
 	}
 }
 
