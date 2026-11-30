@@ -1731,10 +1731,16 @@ CMenuManager::GetNumOptionsCntrlConfigScreens(void)
 		case MENUPAGE_KEYBOARD_CONTROLS:
 			switch (m_ControlMethod) {
 				case CONTROL_STANDARD:
-					number = 28;
+					number = 27;
+#ifdef MODERN_KEYMAP
+					number++;
+#endif
 					break;
 				case CONTROL_CLASSIC:
-					number = 33;
+					number = 32;
+#ifdef MODERN_KEYMAP
+					number++;
+#endif
 					break;
 			}
 			break;
