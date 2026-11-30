@@ -26,9 +26,6 @@ public:
 	int16 Square, Triangle, Cross, Circle;
 	int16 LeftShock, RightShock;
 	int16 NetworkTalk;
-#ifdef MODERN_KEYMAP
-	int16 bWalk;
-#endif
 	float GetLeftStickX(void) { return LeftStickX/32767.0f; };
 	float GetLeftStickY(void) { return LeftStickY/32767.0f; };
 	float GetRightStickX(void) { return RightStickX/32767.0f; };
@@ -44,18 +41,10 @@ public:
 			Start || Select ||
 			LeftShoulder1 || LeftShoulder2 ||
 			RightShoulder1 || RightShoulder2 ||
-			LeftShock || RightShock
-#ifdef MODERN_KEYMAP
-			|| bWalk
-#endif
-			;
+			LeftShock || RightShock;
 	}
 };
-#ifdef MODERN_KEYMAP
-VALIDATE_SIZE(CControllerState, 0x2C);
-#else
 VALIDATE_SIZE(CControllerState, 0x2A);
-#endif
 
 class CMouseControllerState
 {
@@ -248,9 +237,6 @@ public:
 	int16 GetCarGunLeftRight(void);
 	int16 GetPedWalkLeftRight(void);
 	int16 GetPedWalkUpDown(void);
-#ifdef MODERN_KEYMAP
-	bool GetPedWalk(void);
-#endif
 	int16 GetAnalogueUpDown(void);
 	int16 GetAnalogueLeftRight(void);
 	bool GetLookLeft(void);
@@ -512,11 +498,7 @@ public:
 	static bool IsNoOrObsolete() { return bDisplayNoControllerMessage || bObsoleteControllerMessage; }
 };
 
-#ifdef MODERN_KEYMAP
-VALIDATE_SIZE(CPad, 0x108);
-#else
 VALIDATE_SIZE(CPad, 0xFC);
-#endif
 extern CPad Pads[MAX_PADS];
 
 #endif // __GTA_PAD_H__
