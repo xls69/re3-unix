@@ -3213,6 +3213,14 @@ CMenuManager::LoadSettings()
 	}
 #endif
 
+#ifdef MODERN_KEYMAP
+	if (ControlsManager.GetControllerKeyAssociatedWithAction(PED_WALK, KEYBOARD) == rsNULL &&
+		ControlsManager.GetControllerKeyAssociatedWithAction(PED_WALK, OPTIONAL_EXTRA) == rsNULL) {
+		ControlsManager.SetControllerKeyAssociatedWithAction(PED_WALK, rsLALT, KEYBOARD);
+		ControlsManager.SetControllerKeyAssociatedWithAction(PED_WALK, rsRALT, OPTIONAL_EXTRA);
+	}
+#endif
+
 #ifdef FIX_BUGS
 	TheCamera.m_fMouseAccelVertical = TheCamera.m_fMouseAccelHorzntl;
 #endif
