@@ -672,11 +672,7 @@ CControllerState::CheckForInput(void)
 		|| !!Triangle || !!Cross || !!Circle || !!Square
 		|| !!Start || !!Select
 		|| !!LeftShoulder1 || !!LeftShoulder2 || !!RightShoulder1 || !!RightShoulder2
-		|| !!LeftShock || !!RightShock
-#ifdef MODERN_KEYMAP
-		|| !!bWalk
-#endif
-		;
+		|| !!LeftShock || !!RightShock;
 }
 
 void
@@ -689,9 +685,6 @@ CControllerState::Clear(void)
 	Square = Triangle = Cross = Circle = 0;
 	LeftShock = RightShock = 0;
 	NetworkTalk = 0;
-#ifdef MODERN_KEYMAP
-	bWalk = 0;
-#endif
 }
 
 void CKeyboardState::Clear()
@@ -1016,9 +1009,6 @@ CControllerState CPad::ReconcileTwoControllersInput(CControllerState const &Stat
 	_RECONCILE_BUTTON(LeftShock);
 	_RECONCILE_BUTTON(RightShock);
 	_RECONCILE_BUTTON(NetworkTalk);
-#ifdef MODERN_KEYMAP
-	_RECONCILE_BUTTON(bWalk);
-#endif
 	_RECONCILE_AXIS(LeftStickX);
 	_RECONCILE_AXIS(LeftStickY);
 	_FIX_AXIS_DIR(LeftStickX);
@@ -2352,16 +2342,6 @@ int16 CPad::GetPedWalkUpDown(void)
 
 	return 0;
 }
-
-#ifdef MODERN_KEYMAP
-bool CPad::GetPedWalk(void)
-{
-	if (ArePlayerControlsDisabled())
-		return false;
-
-	return NewState.bWalk;
-}
-#endif
 
 int16 CPad::GetAnalogueUpDown(void)
 {
